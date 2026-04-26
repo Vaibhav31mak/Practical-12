@@ -1,0 +1,116 @@
+﻿@model Practical12.Models.EmployeeViewModel
+@using System.Data
+
+<h3>Test 2: Aggregations</h3>
+
+@if (TempData["Message"] != null)
+{
+    <b style="color: green;">@TempData["Message"]</b>
+    <br />
+    <br />
+}
+
+<hr />
+
+<div>
+    <h4>Current Database Records</h4>
+
+    @if (ViewBag.EmployeeList != null)
+    {
+        var employeeList = (List<Practical12.Models.EmployeeViewModel>)ViewBag.EmployeeList;
+
+        if (employeeList.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left;">
+                <tr style="background-color: #f2f2f2;">
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>Middle Name</th>
+                    <th>Last Name</th>
+                    <th>DOB</th>
+                    <th>Mobile</th>
+                    <th>Address</th>
+                </tr>
+                @foreach (var emp in employeeList)
+                {
+                    <tr>
+                        <td>@emp.Id</td>
+                        <td>@emp.FirstName</td>
+                        <td>@emp.MiddleName</td>
+                        <td>@emp.LastName</td>
+                        <td>@emp.DOB.ToShortDateString()</td>
+                        <td>@emp.MobileNumber</td>
+                        <td>@emp.Address</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>No records exist in the database.</i>
+        }
+    }
+</div>
+
+<div>
+    <h4>Insert Employee With Salary</h4>
+    @using (Html.BeginForm("Test2Insert", "Ado", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <span>First Name:</span> @Html.TextBoxFor(m => m.FirstName) <br />
+        <span>Last Name:</span> @Html.TextBoxFor(m => m.LastName) <br />
+        <span>DOB:</span> @Html.TextBoxFor(m => m.DOB, new { type = "date" }) <br />
+        <span>Mobile:</span> @Html.TextBoxFor(m => m.MobileNumber) <br />
+        <span>Salary:</span> @Html.TextBoxFor(m => m.Salary, new { type = "number" }) <br /><br />
+
+        <input type="submit" value="Save Employee" class="btn btn-primary" />
+    }
+</div>
+
+<hr />
+
+<div>
+    <h4>Scalar Query Results</h4>
+    <ul>
+        <li><b>Total Salary:</b> @ViewBag.TotalSalary</li>
+        <li><b>Null Middle Names Count:</b> @ViewBag.NullMiddleNames</li>
+    </ul>
+</div>
+
+<hr />
+<div>
+    @using (Html.BeginForm("Test2BatchActions", "Ado", FormMethod.Post))
+    {
+        <button type="submit" name="actionType" value="Seed" class="btn btn-info">Seed Test 2 Records</button>
+    }
+</div>
+<div>
+    <h4>Employees DOB < 2000</h4>
+    @if (ViewBag.EmployeesBefore2000 != null)
+    {
+        DataTable dt = ViewBag.EmployeesBefore2000;
+        if (dt.Rows.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0">
+                <tr>
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>DOB</th>
+                </tr>
+                @foreach (DataRow row in dt.Rows)
+                {
+                    <tr>
+                        <td>@row["Id"]</td>
+                        <td>@row["FirstName"]</td>
+                        <td>@Convert.ToDateTime(row["DOB"]).ToShortDateString()</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>No old employees found.</i>
+        }
+    }
+</div>

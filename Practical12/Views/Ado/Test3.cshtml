@@ -1,0 +1,163 @@
+﻿@model Practical12.Models.EmployeeViewModel
+@using System.Data
+
+<h3>Test 3: Joins and Stored Procedures</h3>
+
+@if (TempData["Message"] != null)
+{
+    <b style="color: blue;">@TempData["Message"]</b>
+    <br />
+    <br />
+}
+
+<hr /><div>
+    <h4>Batch Operations</h4>
+    @using (Html.BeginForm("Test3BatchActions", "Ado", FormMethod.Post))
+    {
+        <button type="submit" name="actionType" value="Seed" class="btn btn-info">Seed Relational Data</button>
+    }
+</div>
+
+<hr />
+
+<div>
+    <h4>Current Designations (Master Table)</h4>
+    @if (ViewBag.DesignationList != null)
+    {
+        var desigList = (List<Practical12.Models.DesignationViewModel>)ViewBag.DesignationList;
+        if (desigList.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0">
+                <tr style="background-color: #ddd;">
+                    <th>ID</th>
+                    <th>Designation Name</th>
+                </tr>
+                @foreach (var d in desigList)
+                {
+                    <tr>
+                        <td>@d.Id</td>
+                        <td>@d.DesignationName</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>No designations found.</i>
+        }
+    }
+</div>
+<br />
+<div>
+    <h4>Current Database Records</h4>
+
+    @if (ViewBag.EmployeeList != null)
+    {
+        var employeeList = (List<Practical12.Models.EmployeeViewModel>)ViewBag.EmployeeList;
+
+        if (employeeList.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left;">
+                <tr style="background-color: #f2f2f2;">
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>Middle Name</th>
+                    <th>Last Name</th>
+                    <th>DOB</th>
+                    <th>Mobile</th>
+                    <th>Address</th>
+                </tr>
+                @foreach (var emp in employeeList)
+                {
+                    <tr>
+                        <td>@emp.Id</td>
+                        <td>@emp.FirstName</td>
+                        <td>@emp.MiddleName</td>
+                        <td>@emp.LastName</td>
+                        <td>@emp.DOB.ToShortDateString()</td>
+                        <td>@emp.MobileNumber</td>
+                        <td>@emp.Address</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>No records exist in the database.</i>
+        }
+    }
+</div>
+
+<div>
+    <h4>1. Add Designation</h4>
+    @using (Html.BeginForm("Test3InsertDesignation", "Ado", FormMethod.Post))
+    {
+        <label>Designation Name:</label>
+        <input type="text" name="designationName" required />
+        <button type="submit" class="btn btn-success">Add Designation</button>
+    }
+</div>
+
+<hr />
+
+<div>
+    <h4>2. Add Employee (Assign to Designation)</h4>
+    @using (Html.BeginForm("Test3Insert", "Ado", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <span>First Name:</span> @Html.TextBoxFor(m => m.FirstName) <br />
+        <span>Last Name:</span> @Html.TextBoxFor(m => m.LastName) <br />
+        <span>DOB:</span> @Html.TextBoxFor(m => m.DOB, new { type = "date" }) <br />
+        <span>Mobile:</span> @Html.TextBoxFor(m => m.MobileNumber) <br />
+        <span>Salary:</span> @Html.TextBoxFor(m => m.Salary, new { type = "number" }) <br />
+        <span>Designation ID:</span> @Html.TextBoxFor(m => m.DesignationId, new { type = "number" }) <br /><br />
+
+        <input type="submit" value="Add Employee" class="btn btn-primary" />
+    }
+</div>
+
+<hr />
+
+<div>
+    <h4>3. Run Queries</h4>
+    @Html.ActionLink("Count by Designation", "Test3", new { queryType = "CountByDesignation" }, new { @class = "btn btn-info" })
+    @Html.ActionLink("Display Names & Desig", "Test3", new { queryType = "DisplayNamesAndDesignation" }, new { @class = "btn btn-info" })
+    @Html.ActionLink("Desig > 1 Employee", "Test3", new { queryType = "DesignationWithMoreThanOneEmp" }, new { @class = "btn btn-info" })
+    @Html.ActionLink("Max Salary", "Test3", new { queryType = "MaxSalary" }, new { @class = "btn btn-info" })
+    @Html.ActionLink("Order by DOB (SP)", "Test3", new { queryType = "SpOrderByDob" }, new { @class = "btn btn-info" })
+</div>
+
+<br />
+
+<div>
+    <h4>Query Output: @(ViewBag.CurrentQuery ?? "None selected")</h4>
+
+    @if (ViewBag.QueryResult != null)
+    {
+        DataTable dt = ViewBag.QueryResult;
+        if (dt.Rows.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0">
+                <tr>
+                    @foreach (DataColumn col in dt.Columns)
+                    {
+                        <th style="background-color: #eee;">@col.ColumnName</th>
+                    }
+                </tr>
+                @foreach (DataRow row in dt.Rows)
+                {
+                    <tr>
+                        @foreach (DataColumn col in dt.Columns)
+                        {
+                            <td>@row[col].ToString()</td>
+                        }
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>Query ran successfully, but returned 0 rows.</i>
+        }
+    }
+</div>
