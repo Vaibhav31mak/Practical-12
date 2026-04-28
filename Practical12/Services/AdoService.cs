@@ -1,5 +1,6 @@
 ﻿using Practical12.Models;
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -243,6 +244,110 @@ namespace Practical12.Services
                 }
             }
             return dt;
+        }
+
+        // Used lambda functions for readability.
+        public List<EmployeeViewModel> Test1GetAllEmployees() => ExecuteEmployeeQuery("SELECT * FROM EmployeeTest1");
+
+        public List<EmployeeViewModel> Test2GetAllEmployees() => ExecuteEmployeeQuery("SELECT * FROM EmployeeTest2");
+
+        public List<EmployeeViewModel> Test3GetAllEmployees() => ExecuteEmployeeQuery("SELECT * FROM vw_EmployeeTest3Details");
+
+        private List<EmployeeViewModel> ExecuteEmployeeQuery(string query)
+        {
+            var employees = new List<EmployeeViewModel>();
+
+            using (var conn = new SqlConnection(connection))
+            using (var cmd = new SqlCommand(query, conn))
+            {
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        var emp = new EmployeeViewModel
+                        {
+                            Id = Convert.ToInt32(reader["Id"]),
+                            FirstName = reader["FirstName"].ToString(),
+                            MiddleName = reader["MiddleName"] != DBNull.Value ? reader["MiddleName"].ToString() : null,
+                            LastName = reader["LastName"].ToString(),
+                            DOB = Convert.ToDateTime(reader["DOB"]),
+                            MobileNumber = reader["MobileNumber"].ToString(),
+                            Address = reader["Address"] != DBNull.Value ? reader["Address"].ToString() : null
+                        };
+
+                        if (ColumnExists(reader, "Salary") && reader["Salary"] != DBNull.Value)
+                        {
+                            emp.Salary = Convert.ToDecimal(reader["Salary"]);
+                        }
+                        employees.Add(emp);
+                    }
+                }
+            }
+            return employees;
+        }
+        private bool ColumnExists(SqlDataReader reader, string columnName)
+        {
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                if (reader.GetName(i).Equals(columnName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Test 2 Seeding 
+        public void Test2SeedData()
+        {
+            using (var conn = new SqlConnection(connection))
+            using (var cmd = new SqlCommand("INSERT INTO EmployeeTest2 (FirstName, LastName, DOB, MobileNumber, Salary) VALUES ('Alice', 'Brown', '1985-02-20', '9876543210', 60000), ('Bob', 'White', '2001-11-15', '8765432109', 45000)", conn))
+            {
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void Test3SeedData()
+        {
+            string sql = @"
+        IF NOT EXISTS(SELECT 1 FROM Designation WHERE Designation = 'Software Engineer')
+            INSERT INTO Designation (Designation) VALUES ('Software Engineer');
+        
+        DECLARE @DesigId INT = (SELECT TOP 1 Id FROM Designation WHERE Designation = 'Software Engineer');
+        
+        INSERT INTO EmployeeTest3 (FirstName, LastName, DOB, MobileNumber, Salary, DesignationId)
+        VALUES ('Charlie', 'Green', '1992-03-10', '1231231234', 75000, @DesigId);";
+
+            using (var conn = new SqlConnection(connection))
+            using (var cmd = new SqlCommand(sql, conn))
+            {
+                conn.Open();
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public List<DesignationViewModel> Test3GetAllDesignations()
+        {
+            var list = new List<DesignationViewModel>();
+            using (var conn = new SqlConnection(connection))
+            using (var cmd = new SqlCommand("SELECT Id, Designation FROM Designation", conn))
+            {
+                conn.Open();
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        list.Add(new DesignationViewModel
+                        {
+                            Id = Convert.ToInt32(reader["Id"]),
+                            DesignationName = reader["Designation"].ToString()
+                        });
+                    }
+                }
+            }
+            return list;
         }
     }
 }

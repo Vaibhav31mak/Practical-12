@@ -1,0 +1,105 @@
+﻿@model Practical12.Models.EmployeeViewModel
+
+<h3>Test 1: Basic</h3>
+
+@if (TempData["Message"] != null)
+{
+    <b style="color: green;">@TempData["Message"]</b>
+    <br />
+    <br />
+}
+
+<hr />
+
+<div>
+    <h4>Current Database Records</h4>
+
+    @if (ViewBag.EmployeeList != null)
+    {
+        var employeeList = (List<Practical12.Models.EmployeeViewModel>)ViewBag.EmployeeList;
+
+        if (employeeList.Count > 0)
+        {
+            <table border="1" cellpadding="5" cellspacing="0" style="width: 100%; text-align: left;">
+                <tr style="background-color: #f2f2f2;">
+                    <th>ID</th>
+                    <th>First Name</th>
+                    <th>Middle Name</th>
+                    <th>Last Name</th>
+                    <th>DOB</th>
+                    <th>Mobile</th>
+                    <th>Address</th>
+                </tr>
+                @foreach (var emp in employeeList)
+                {
+                    <tr>
+                        <td>@emp.Id</td>
+                        <td>@emp.FirstName</td>
+                        <td>@emp.MiddleName</td>
+                        <td>@emp.LastName</td>
+                        <td>@emp.DOB.ToShortDateString()</td>
+                        <td>@emp.MobileNumber</td>
+                        <td>@emp.Address</td>
+                    </tr>
+                }
+            </table>
+        }
+        else
+        {
+            <i>No records exist in the database.</i>
+        }
+    }
+</div>
+
+<div>
+    <h4>Insert Employee Form</h4>
+    @using (Html.BeginForm("Test1Insert", "Ado", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        @Html.LabelFor(m => m.FirstName) <br />
+        @Html.TextBoxFor(m => m.FirstName)
+        @Html.ValidationMessageFor(m => m.FirstName, "", new { style = "color: red;" })
+        <br /><br />
+
+        @Html.LabelFor(m => m.MiddleName) <br />
+        @Html.TextBoxFor(m => m.MiddleName)
+        <br /><br />
+
+        @Html.LabelFor(m => m.LastName) <br />
+        @Html.TextBoxFor(m => m.LastName)
+        @Html.ValidationMessageFor(m => m.LastName, "", new { style = "color: red;" })
+        <br /><br />
+
+        @Html.LabelFor(m => m.DOB) <br />
+        @Html.TextBoxFor(m => m.DOB, new { type = "date" })
+        <br /><br />
+
+        @Html.LabelFor(m => m.MobileNumber) <br />
+        @Html.TextBoxFor(m => m.MobileNumber)
+        @Html.ValidationMessageFor(m => m.MobileNumber, "", new { style = "color: red;" })
+        <br /><br />
+
+        @Html.LabelFor(m => m.Address) <br />
+        @Html.TextAreaFor(m => m.Address)
+        <br /><br />
+
+        <input type="submit" value="Save Employee" class="btn btn-primary" />
+    }
+</div>
+
+<hr />
+
+<div>
+    <h4>Batch Operations</h4>
+    <p>Click a button to run the specific query.</p>
+
+    @using (Html.BeginForm("Test1BatchActions", "Ado", FormMethod.Post))
+    {
+        <button type="submit" name="actionType" value="Seed" class="btn btn-info">1. Seed Records</button> <br /><br />
+        <button type="submit" name="actionType" value="UpdateFirst" class="btn btn-warning">2. Update First Name to 'SQLPerson'</button> <br /><br />
+        <button type="submit" name="actionType" value="UpdateMid" class="btn btn-warning">3. Update All Middle Names to 'I'</button> <br /><br />
+        <button type="submit" name="actionType" value="DeleteTwo" class="btn btn-danger">4. Delete Id < 2</button> <br /><br />
+        <button type="submit" name="actionType" value="DeleteAll" class="btn btn-dark">5. Delete All Data</button>
+    }
+</div>

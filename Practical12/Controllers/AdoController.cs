@@ -10,7 +10,7 @@ namespace Practical12.Controllers
     // Proper Namings are followed for the controller and its actions for readability
     // so that I don't need to comment what the particular piece of code is doing.
     // Controller to handle UI requests and pass them to AdoService
-    public class Practical12Controller : Controller
+    public class AdoController : Controller
     {
         // _ is a common convention to name a private field for service layer.
         private readonly AdoService _service = new AdoService();
@@ -18,6 +18,7 @@ namespace Practical12.Controllers
         // Test 1
         public ActionResult Test1()
         {
+            ViewBag.EmployeeList = _service.Test1GetAllEmployees();
             return View(new EmployeeViewModel());
         }
 
@@ -31,12 +32,14 @@ namespace Practical12.Controllers
                 TempData["Message"] = "Employee successfully inserted for Test 1.";
                 return RedirectToAction("Test1");
             }
+            ViewBag.EmployeeList = _service.Test1GetAllEmployees();
             return View("Test1", emp);
         }
 
         [HttpPost]
         public ActionResult Test1BatchActions(string actionType)
         {
+            // pattern switch used to follow best bractices.
             switch (actionType)
             {
                 case "Seed": _service.Test1SeedData(); break;
@@ -58,7 +61,30 @@ namespace Practical12.Controllers
             ViewBag.NullMiddleNames = _service.Test2CountNullMiddleNames();
             ViewBag.EmployeesBefore2000 = _service.Test2GetEmployeesBornBefore2000();
 
+            ViewBag.EmployeeList = _service.Test2GetAllEmployees();
             return View(new EmployeeViewModel());
+        }
+
+        [HttpPost]
+        public ActionResult Test2BatchActions(string actionType)
+        {
+            if (actionType == "Seed")
+            {
+                _service.Test2SeedData();
+                TempData["Message"] = "Test 2 data seeded successfully.";
+            }
+            return RedirectToAction("Test2");
+        }
+
+        [HttpPost]
+        public ActionResult Test3BatchActions(string actionType)
+        {
+            if (actionType == "Seed")
+            {
+                _service.Test3SeedData();
+                TempData["Message"] = "Test 3 relational data seeded successfully.";
+            }
+            return RedirectToAction("Test3");
         }
 
         [HttpPost]
@@ -75,6 +101,7 @@ namespace Practical12.Controllers
             ViewBag.TotalSalary = _service.Test2GetTotalSalaries();
             ViewBag.NullMiddleNames = _service.Test2CountNullMiddleNames();
             ViewBag.EmployeesBefore2000 = _service.Test2GetEmployeesBornBefore2000();
+            ViewBag.EmployeeList = _service.Test2GetAllEmployees();
 
             return View("Test2", emp);
         }
@@ -90,6 +117,8 @@ namespace Practical12.Controllers
                 ViewBag.CurrentQuery = queryType;
             }
 
+            ViewBag.EmployeeList = _service.Test3GetAllEmployees();
+            ViewBag.DesignationList = _service.Test3GetAllDesignations();
             return View(new EmployeeViewModel());
         }
 
@@ -114,6 +143,9 @@ namespace Practical12.Controllers
                 TempData["Message"] = "Employee inserted via Stored Procedure.";
                 return RedirectToAction("Test3");
             }
+
+            ViewBag.EmployeeList = _service.Test3GetAllEmployees();
+            ViewBag.DesignationList = _service.Test3GetAllDesignations();
             return View("Test3", emp);
         }
     }
